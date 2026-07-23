@@ -51,34 +51,18 @@ public sealed class AgentService
         var toolResults = new List<string>();
         var lower = message.ToLowerInvariant();
 
-        if (lower.Contains("weather"))
+        var intent = await AskGitHubModelsAsync($"Only in one word, describe the intention of the message (schedule, weather, news): {message}");
+        var norm_intent = intent?.Trim().TrimEnd('.', ',', '!', '?');
+        Console.WriteLine($"Intention: {norm_intent}");
+        
+        if (string.Equals(norm_intent, "Weather", StringComparison.OrdinalIgnoreCase))
         {
             var city = ExtractCity(message);
             var weather = await _mcpClient.GetWeatherAsync(city);
             toolResults.Add(weather);
         }
 
-        if (lower.Contains("place") || lower.Contains("restaurant") || lower.Contains("tour") || lower.Contains("attraction"))
-        {
-            var city = ExtractCity(message);
-            var places = await _mcpClient.SearchPlacesAsync(city);
-            toolResults.Add(places);
-        }
-
-        if (lower.Contains("events") || lower.Contains("festival") || lower.Contains("concert"))
-        {
-            var city = ExtractCity(message);
-            var events = await _mcpClient.SearchEventsAsync(city);
-            toolResults.Add(events);
-        }
-
-        if (
-            lower.Contains("news") ||
-            lower.Contains("headline") ||
-            lower.Contains("latest") ||
-            lower.Contains("happening")||
-            lower.Contains("events")
-        )
+        if (string.Equals(norm_intent, "News", StringComparison.OrdinalIgnoreCase))
         {
             var city = ExtractCity(message);
 
@@ -87,7 +71,7 @@ public sealed class AgentService
             toolResults.Add(news);
         }
 
-        if (lower.Contains("schedule"))
+        if (string.Equals(norm_intent, "Schedule", StringComparison.OrdinalIgnoreCase))
         {
             var notify = await _mcpClient.eventScheduleAsync();
             Console.WriteLine($"Schedule tool: {notify}");
