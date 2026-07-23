@@ -1,0 +1,14 @@
+[project]
+name = "01-python-mcp-server"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "google-api-python-client>=2.187.0",
+    "google-auth>=2.41.1",
+    "google-auth-httplib2>=0.2.1",
+    "google-auth-oauthlib>=1.2.3",
+    "mcp[cli]>=1.22.0",
+    "pip>=26.1.2",
+]
