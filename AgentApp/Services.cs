@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using System.Text.Json.Serialization;
+using System.Diagnostics.CodeAnalysis;
+
 namespace AgentApp;
 
 public sealed class GitHubModelsOptions
@@ -60,7 +62,7 @@ public sealed class AgentService
         var toolResults = new List<string>();
         var lower = message.ToLowerInvariant();
 
-        var intent = await AskGitHubModelsAsync($"Only in one word, describe the intention of the message (schedule, weather, news): {message}");
+        var intent = await AskGitHubModelsAsync($"Only in one word, describe the intention of the message (schedule, weather, news). example: if user asks what is hapenning in bengaluru, tell about news of bengaluru. If user says I want to go to barcelona, schedule a trip to barcelona. : {message}");
         var norm_intent = intent?.Trim().TrimEnd('.', ',', '!', '?');
         Console.WriteLine($"Intention: {norm_intent}");
         
@@ -82,10 +84,12 @@ public sealed class AgentService
 
         if (string.Equals(norm_intent, "Schedule", StringComparison.OrdinalIgnoreCase))
         {
+            DateTime now = DateTime.Now;
             string schedule_info = await AskGitHubModelsAsync($$"""
-                Extract meeting details from the user's request. Add default time if time not given.
-
-                Return ONLY valid JSON in this exact format:
+                Extract meeting details from the user's request based on given start/end date,
+                duration of visit, place of visit, etc.
+                if date and time not given, create a one week default schedule from now. 
+                current date and time is : {{now}}
 
                 {
                 "summary": "string",
